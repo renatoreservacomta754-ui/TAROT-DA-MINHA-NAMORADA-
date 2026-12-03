@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#291b43">
+<title>Tarot da Gabriely 💜</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 14px 48px;color:#f8f0ff;background:radial-gradient(ellipse at 50% 0%,#4b3268,#1c1630 70%);font-family:Georgia,serif}
+.container{max-width:850px;margin:auto}
+.hero{background:radial-gradient(ellipse at 50% 0%,#714b91,#291b43 65%,#1c1630);border:1px solid #d6b276;border-radius:20px;padding:28px 14px;text-align:center}
+.gold{color:#f2d69a}
+h1{font-size:clamp(28px,6vw,40px);margin:8px 0}
+.subtitle{color:#f5e8d0;font-family:Arial,sans-serif}
+.section{text-align:center;margin:28px 0 16px}
+.section h2{color:#f2d69a;margin-bottom:8px}
+.section p{font:14px Arial,sans-serif;color:#e8dff0}
+#count{color:#f2d69a;font:bold 14px Arial,sans-serif;margin-top:18px}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(min-width:600px){.deck{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}}
+.card{aspect-ratio:3/4;border:1.5px solid #d9b56f;border-radius:12px;background:radial-gradient(ellipse at center,#704b8b,#34214e 70%,#211632);display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:transform .2s,box-shadow .2s;padding:0}
+.card:before{content:"";position:absolute;inset:5px;border:1px solid #d7b979;border-radius:8px;pointer-events:none}
+.card svg{width:48%;height:48%;filter:drop-shadow(0 0 8px #f5d99c);position:relative;pointer-events:none}
+.card.selected{transform:translateY(-5px);box-shadow:0 0 18px #f3d18c;border:2px solid #ffe8b2}
+.card:disabled{opacity:.65;cursor:default}
+.actions{text-align:center;margin-top:24px}
+button.action{background:linear-gradient(120deg,#c69b5b,#f4dfa9);color:#291b3d;padding:13px 23px;border:0;border-radius:30px;font-weight:bold;cursor:pointer;font-size:15px}
+button.action:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{background:transparent;border:1px solid #d5b477;color:#f2d69a;border-radius:30px;padding:11px 20px;cursor:pointer}
+.hint{font:12px Arial,sans-serif;color:#cfc2dc;margin-top:12px}
+#result{display:none;margin-top:36px}
+#result.show{display:block}
+.result-head{text-align:center;margin-bottom:18px}
+.result-head h2{color:#f2d69a}
+.readings{display:grid;gap:12px}
+.reading{border:1px solid #b99460;background:linear-gradient(145deg,#39254e,#251a38);border-radius:14px;padding:16px}
+.reading h3{color:#f2d69a;font-size:18px;margin:0 0 9px}
+.reading p{font:15px/1.6 Arial,sans-serif;margin:0;color:#f5edf9}
+.final{margin-top:16px;text-align:center}
+.final h3{color:#f2d69a}
+footer{text-align:center;font:12px Arial,sans-serif;color:#b9a9c8;margin-top:30px}
+button:focus-visible{outline:2px solid #ffe8b2;outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="container">
+
+<header class="hero">
+<div style="font-size:42px">☾ ✨ ☽</div>
+<h1 class="gold">Tarot da Gabriely</h1>
+<p class="subtitle">Um universo mágico preparado especialmente para você.</p>
+<div class="gold" style="font-size:12px;margin-top:18px">✧ UMA LEITURA ESPECIAL ✧</div>
+</header>
+
+<section class="section">
+<h2>Escolha suas cartas</h2>
+<p>Concentre-se, siga sua intuição e escolha três cartas.</p>
+<div id="count">0 de 3 cartas escolhidas</div>
+</section>
+
+<section id="deck" class="deck" aria-label="Baralho de cartas"></section>
+
+<div class="actions">
+<button id="reveal" class="action" disabled>Revelar minhas cartas ✨</button>
+<p class="hint">Cada carta guarda uma mensagem diferente.</p>
+</div>
+
+<section id="result">
+<div class="result-head">
+<div style="font-size:42px">🔮</div>
+<h2>Sua leitura especial</h2>
+<p class="subtitle">Uma combinação escolhida por você</p>
+</div>
+<div id="readings" class="readings"></div>
+<div class="reading final">
+<h3>Uma mensagem para Gabriely 💗</h3>
+<p id="message"></p>
+</div>
+<div class="actions">
+<button id="again" class="secondary">Fazer outra leitura ↻</button>
+</div>
+</section>
+
+<footer>Feito com carinho especialmente para Gabriely 💜</footer>
+</main>
+
+<script>
+const cards = [
+{name:'A Estrela',emoji:'⭐',theme:'esperança',text:'Você possui uma luz única. Não permita que os dias difíceis façam você esquecer o quanto é especial. Continue acreditando nos seus sonhos.'},
+{name:'A Lua',emoji:'🌙',theme:'intuição',text:'Nem tudo precisa ser descoberto hoje. Respeite seu tempo, escute seu coração e confie na beleza do caminho.'},
+{name:'O Sol',emoji:'☀️',theme:'alegria',text:'Que sua vida seja cheia de momentos felizes, sorrisos sinceros e motivos para agradecer. Você merece coisas lindas.'},
+{name:'A Imperatriz',emoji:'🌷',theme:'amor-próprio',text:'Você merece carinho, respeito e cuidado. Nunca se esqueça do seu valor e da beleza que existe em ser você.'},
+{name:'A Força',emoji:'🦋',theme:'coragem',text:'Sua força não está em nunca cair, mas em encontrar motivos para se levantar. Você é mais capaz do que imagina.'},
+{name:'A Temperança',emoji:'🕊️',theme:'tranquilidade',text:'Não tenha pressa. A vida também é feita de pausas, descobertas e momentos de tranquilidade. Cuide da sua paz.'},
+{name:'O Mundo',emoji:'🌎',theme:'conquistas',text:'Há experiências incríveis esperando por você. Continue descobrindo, aprendendo e vivendo com o coração aberto.'},
+{name:'Os Enamorados',emoji:'💞',theme:'amor',text:'O amor floresce quando existe respeito, confiança, carinho e vontade de caminhar lado a lado.'},
+{name:'A Sacerdotisa',emoji:'🔮',theme:'sabedoria',text:'Sua sensibilidade é preciosa. Confie mais em sua intuição e nunca tenha medo de ouvir a própria voz.'},
+{name:'A Roda da Fortuna',emoji:'✨',theme:'mudanças',text:'A vida está sempre se transformando. Uma fase diferente pode trazer oportunidades que você ainda nem imagina.'},
+{name:'O Mago',emoji:'🪄',theme:'criatividade',text:'Você tem capacidades incríveis. Acredite nas suas ideias e não subestime tudo aquilo que pode realizar.'},
+{name:'A Justiça',emoji:'⚖️',theme:'equilíbrio',text:'Você merece sinceridade, equilíbrio e relações nas quais possa ser respeitada e valorizada.'},
+{name:'A Estrela Guia',emoji:'🌟',theme:'brilho',text:'Sua luz não desaparece só porque você não consegue enxergá-la em um dia nublado. Continue sendo você.'},
+{name:'O Jardim',emoji:'🌸',theme:'crescimento',text:'Cuide dos seus sonhos com carinho. Algumas das coisas mais bonitas da vida precisam de tempo para florescer.'},
+{name:'A Aurora',emoji:'🌅',theme:'recomeço',text:'Todo amanhecer traz uma nova oportunidade. Você pode recomeçar e escrever uma história ainda mais bonita.'},
+{name:'O Coração',emoji:'❤️',theme:'carinho',text:'Nunca tenha vergonha de demonstrar carinho. Sua capacidade de amar é uma das coisas mais bonitas que você carrega.'},
+{name:'A Borboleta',emoji:'🦋',theme:'transformação',text:'Cada mudança faz parte da sua evolução. Tenha orgulho de quem você está se tornando.'},
+{name:'A Esperança',emoji:'🕯️',theme:'fé',text:'Guarde esperança no coração. Ainda existem muitos motivos para sorrir e momentos especiais esperando por você.'},
+{name:'A Pérola',emoji:'🦪',theme:'valor',text:'Sua beleza não depende da aprovação de ninguém. Reconheça o seu valor mesmo quando o mundo estiver distraído.'},
+{name:'O Arco-Íris',emoji:'🌈',theme:'renovação',text:'Depois de momentos difíceis, a vida também reserva cores novas. Permita-se acreditar em dias melhores.'},
+{name:'A Flor de Cerejeira',emoji:'🌺',theme:'delicadeza',text:'A delicadeza não é fraqueza. Sua maneira única de sentir o mundo é algo que merece ser valorizado.'},
+{name:'A Chave Dourada',emoji:'🗝️',theme:'oportunidades',text:'Talvez uma porta nova esteja esperando pela sua coragem. Não tenha medo de descobrir o que existe do outro lado.'},
+{name:'A Fênix',emoji:'🔥',theme:'superação',text:'Você pode transformar experiências difíceis em aprendizado. Seu passado não precisa limitar seu futuro.'},
+{name:'A Coroa',emoji:'👑',theme:'autoconfiança',text:'Não se coloque para baixo. Reconheça suas qualidades e lembre-se de que você merece ser tratada com consideração.'},
+{name:'O Pássaro',emoji:'🐦',theme:'liberdade',text:'Permita-se experimentar coisas novas, conhecer lugares e descobrir o que faz seu coração se sentir livre.'},
+{name:'A Pérola do Mar',emoji:'🐚',theme:'serenidade',text:'Assim como o mar encontra seu ritmo, você também pode encontrar o seu. Não precisa acompanhar a pressa de ninguém.'},
+{name:'O Relógio',emoji:'⏳',theme:'paciência',text:'Nem tudo acontece no momento que desejamos. Algumas conquistas precisam de tempo, e isso não diminui seu valor.'},
+{name:'A Rosa',emoji:'🌹',theme:'romance',text:'Você merece um amor que seja gentil nos detalhes, presente nas atitudes e verdadeiro nas palavras.'},
+{name:'O Castelo',emoji:'🏰',theme:'sonhos',text:'Não abandone os planos que fazem seus olhos brilharem. Grandes histórias começam com pequenos desejos.'},
+{name:'A Estação',emoji:'🍂',theme:'ciclos',text:'Cada fase tem sua beleza. Aprenda a se despedir do que passou sem deixar de valorizar o que ainda está por vir.'},
+{name:'A Chama',emoji:'🕯️',theme:'motivação',text:'Proteja aquilo que acende sua vontade de viver. Seus interesses, talentos e sonhos também merecem espaço.'},
+{name:'O Cristal',emoji:'💎',theme:'clareza',text:'Você não precisa ter todas as respostas agora. Um passo de cada vez também é uma maneira bonita de avançar.'},
+{name:'A Borboleta Azul',emoji:'🦋',theme:'novidades',text:'Surpresas agradáveis podem surgir quando você se permite sair da rotina e olhar para o mundo de outro jeito.'},
+{name:'A Concha',emoji:'🐚',theme:'proteção',text:'Cuide dos seus sentimentos. Você pode ser gentil com os outros sem esquecer de estabelecer limites para proteger sua paz.'},
+{name:'O Cometa',emoji:'☄️',theme:'aventura',text:'Não deixe a rotina apagar sua curiosidade. Ainda existem experiências novas para conhecer e histórias para viver.'},
+{name:'O Girassol',emoji:'🌻',theme:'otimismo',text:'Procure a luz nas pequenas coisas: uma conversa boa, uma música favorita ou um carinho inesperado.'},
+{name:'A Pérola Rosa',emoji:'🩷',theme:'ternura',text:'Você merece receber o mesmo carinho que oferece. Não se esqueça de reservar amor e gentileza para si mesma.'}
+];
+
+const endings = [
+'Que você nunca esqueça que merece carinho, respeito e felicidade. Há muita beleza em quem você é.',
+'Continue escrevendo sua história com coragem. Nem todos os dias serão perfeitos, mas cada um pode trazer algo especial.',
+'Que seus sonhos encontrem caminhos, que seu coração encontre tranquilidade e que nunca faltem motivos para sorrir.',
+'Você não precisa ser perfeita para ser extraordinária. Ser você já é algo muito especial.',
+'Que a vida lhe presenteie com momentos leves, pessoas sinceras e lembranças que façam seu coração sorrir.',
+'Nunca deixe de acreditar em si mesma. Você ainda tem muitas páginas bonitas para escrever.'
+];
+
+const intros = [
+'As três cartas escolhidas formam uma combinação especial:',
+'Esta leitura reúne três mensagens para acompanhar seu momento:',
+'Cada uma das suas escolhas traz uma reflexão diferente:',
+'As cartas se encontram nesta mensagem feita especialmente para você:',
+'Esta combinação traz três pequenos lembretes para guardar no coração:'
+];
+
+const deck=document.getElementById('deck');
+const count=document.getElementById('count');
+const reveal=document.getElementById('reveal');
+const result=document.getElementById('result');
+const readings=document.getElementById('readings');
+const message=document.getElementById('message');
+
+let selected=[];
+let shuffled=[];
+let audioContext=null;
+
+const moon=`<svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+<path d="M65 9C44 19 34 42 40 63c5 19 22 31 42 29-8 6-18 9-29 7C26 96 8 73 12 46 16 20 39 3 65 9Z" fill="#f0d18b"/>
+<circle cx="76" cy="25" r="3" fill="#fff0c5"/>
+<path d="m79 47 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff0c5"/>
+<circle cx="26" cy="27" r="2" fill="#fff0c5"/>
+</svg>`;
+
+function shuffleDeck(){
+shuffled=cards.map((_,i)=>i);
+for(let i=shuffled.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+}
+}
+
+function playMagicSound(){
+try{
+const AC=window.AudioContext||window.webkitAudioContext;
+if(!AC)return;
+if(!audioContext)audioContext=new AC();
+if(audioContext.state==='suspended')audioContext.resume();
+const start=audioContext.currentTime;
+[659.25,880,1174.66,1567.98].forEach((frequency,i)=>{
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+oscillator.type='sine';
+oscillator.frequency.value=frequency;
+gain.gain.setValueAtTime(0.0001,start+i*.055);
+gain.gain.exponentialRampToValueAtTime(.075,start+i*.055+.025);
+gain.gain.exponentialRampToValueAtTime(.0001,start+i*.055+.38);
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+oscillator.start(start+i*.055);
+oscillator.stop(start+i*.055+.4);
+});
+}catch(error){
+console.warn('Efeito sonoro indisponível:',error);
+}
+}
+
+function renderDeck(){
+deck.innerHTML='';
+shuffled.forEach(index=>{
+const button=document.createElement('button');
+button.type='button';
+button.className='card'+(selected.includes(index)?' selected':'');
+button.innerHTML=moon;
+button.setAttribute('aria-label','Carta misteriosa');
+button.setAttribute('aria-pressed',selected.includes(index)?'true':'false');
+button.disabled=selected.length===3&&!selected.includes(index);
+button.addEventListener('click',()=>{
+if(selected.length>=3||selected.includes(index))return;
+selected.push(index);
+playMagicSound();
+renderDeck();
+});
+deck.appendChild(button);
+});
+count.textContent=`${selected.length} de 3 cartas escolhidas`;
+reveal.disabled=selected.length!==3;
+}
+
+function randomFrom(array){
+return array[Math.floor(Math.random()*array.length)];
+}
+
+reveal.addEventListener('click',()=>{
+if(selected.length!==3)return;
+const chosen=selected.map(index=>cards[index]);
+readings.innerHTML='';
+
+chosen.forEach((card,index)=>{
+const article=document.createElement('article');
+article.className='reading';
+const heading=document.createElement('h3');
+heading.textContent=`${index+1}. ${card.emoji} ${card.name}`;
+const paragraph=document.createElement('p');
+paragraph.textContent=card.text;
+article.append(heading,paragraph);
+readings.appendChild(article);
+});
+
+const themes=chosen.map(card=>card.theme).join(', ');
+message.textContent=`${randomFrom(intros)} ${themes}. ${randomFrom(endings)}`;
+result.classList.add('show');
+result.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+document.getElementById('again').addEventListener('click',()=>{
+selected=[];
+shuffleDeck();
+result.classList.remove('show');
+renderDeck();
+window.scrollTo({top:0,behavior:'smooth'});
+});
+
+shuffleDeck();
+renderDeck();
+</script>
+</body>
+</html>
